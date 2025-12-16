@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Product Page</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Inter',sans-serif;
+}
+
+body{
+  background:#f1f3f6;
+  padding:30px 20px;
+}
+
+h1{
+  text-align:center;
+  margin-bottom:20px;
+  font-weight:700;
+}
+
+/* SEARCH */
+.search-box{
+  max-width:400px;
+  margin:0 auto 30px;
+}
+
+.search-box input{
+  width:100%;
+  padding:12px 16px;
+  border-radius:30px;
+  border:1px solid #ccc;
+  outline:none;
+}
+
+/* GRID */
+.grid{
+  max-width:1300px;
+  margin:auto;
+  display:grid;
+  gap:14px;
+  grid-template-columns:repeat(2,1fr);
+}
+
+@media(min-width:600px){
+  .grid{grid-template-columns:repeat(4,1fr)}
+}
+
+@media(min-width:992px){
+  .grid{grid-template-columns:repeat(5,1fr)}
+}
+
+/* CARD */
+.card{
+  position:relative;
+  background:#fff;
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 12px 30px rgba(0,0,0,.08);
+  display:flex;
+  flex-direction:column;
+  opacity:0;
+  animation:fadeUp .6s ease forwards;
+}
+
+/* animated gradient border */
+.card::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  padding:2px;
+  border-radius:18px;
+  background:linear-gradient(120deg,#1a73e8,#ff4d4d,#00c6ff,#7f00ff);
+  background-size:300% 300%;
+  animation:borderMove 6s linear infinite;
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  z-index:-1;
+}
+
+@keyframes borderMove{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* FAVORITE */
+.fav{
+  position:absolute;
+  top:12px;
+  right:12px;
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  background:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  box-shadow:0 6px 18px rgba(0,0,0,.15);
+  z-index:5;
+}
+
+.fav::before{
+  content:'❤';
+  color:#ff4d4d;
+}
+
+.fav.active{
+  background:#ff4d4d;
+}
+
+/* IMAGE */
+.img-box{
+  height:150px;
+  background:#eef2ff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.img-box img{
+  max-width:85%;
+  max-height:100%;
+}
+
+/* CONTENT */
+.info{
+  padding:14px;
+  display:flex;
+  flex-direction:column;
+  flex-grow:1;
+}
+
+.badge{
+  background:#2874f0;
+  color:#fff;
+  font-size:10px;
+  padding:3px 8px;
+  border-radius:6px;
+  width:fit-content;
+  margin-bottom:6px;
+}
+
+.title{
+  font-size:13px;
+  margin-bottom:6px;
+  height:36px;
+  overflow:hidden;
+}
+
+.price{
+  font-size:15px;
+  font-weight:700;
+  color:#1a73e8;
+  margin-bottom:10px;
+}
+
+.old-price{
+  font-size:11px;
+  color:#888;
+  text-decoration:line-through;
+  margin-right:6px;
+}
+
+/* BUTTONS */
+.btn-group{
+  display:flex;
+  gap:8px;
+}
+
+.add-cart,
+.buy-now{
+  flex:1;
+  padding:8px;
+  border:none;
+  border-radius:10px;
+  color:#fff;
+  cursor:pointer;
+  font-weight:600;
+  font-size:12px;
+}
+
+.add-cart{
+  background:linear-gradient(135deg,#1a73e8,#00c6ff);
+}
+
+.buy-now{
+  background:linear-gradient(135deg,#ff4d4d,#ff9800);
+}
+
+/* 🔥 MOBILE FIX */
+@media(max-width:480px){
+  .btn-group{
+    flex-direction:column;
+  }
+
+  .add-cart,
+  .buy-now{
+    width:100%;
+    font-size:12px;
+  }
+}
+</style>
+</head>
+<body>
+
+<h1>PRODUCT PAGE</h1>
+
+<div class="search-box">
+  <input type="text" id="searchInput" placeholder="Search products..." />
+</div>
+
+<div class="grid" id="productGrid"></div>
+
+<script>
+let allProducts=[];
+
+fetch('https://dummyjson.com/products?limit=100')
+.then(res=>res.json())
+.then(data=>{
+  allProducts=data.products;
+  renderProducts(allProducts);
+});
+
+function renderProducts(products){
+  const grid=document.getElementById('productGrid');
+  grid.innerHTML='';
+
+  products.forEach(p=>{
+    const card=document.createElement('div');
+    card.className='card';
+
+    const fav=document.createElement('div');
+    fav.className='fav';
+    fav.onclick=()=>fav.classList.toggle('active');
+
+    const imgBox=document.createElement('div');
+    imgBox.className='img-box';
+    const img=document.createElement('img');
+    img.src=p.thumbnail;
+    imgBox.appendChild(img);
+
+    const info=document.createElement('div');
+    info.className='info';
+
+    const badge=document.createElement('div');
+    badge.className='badge';
+    badge.innerText='Assured';
+
+    const title=document.createElement('div');
+    title.className='title';
+    title.innerText=p.title;
+
+    const price=document.createElement('div');
+    price.className='price';
+
+    const oldPrice=document.createElement('span');
+    oldPrice.className='old-price';
+    oldPrice.innerText='₹ '+Math.round(p.price*80*1.2);
+
+    const newPrice=Math.round(p.price*80);
+    price.append(oldPrice,' ₹ '+newPrice);
+
+    const btnGroup=document.createElement('div');
+    btnGroup.className='btn-group';
+
+    const btn=document.createElement('button');
+    btn.className='add-cart';
+    btn.innerText='Add to Cart';
+    btn.onclick=()=>alert('Item added to cart');
+
+    const buyBtn=document.createElement('button');
+    buyBtn.className='buy-now';
+    buyBtn.innerText='Buy Now';
+    buyBtn.onclick=()=>alert('Proceeding to checkout');
+
+    btnGroup.append(btn,buyBtn);
+
+    info.append(badge,title,price,btnGroup);
+    card.append(fav,imgBox,info);
+    grid.appendChild(card);
+  });
+}
+
+document.getElementById('searchInput').addEventListener('input',e=>{
+  const val=e.target.value.toLowerCase();
+  renderProducts(allProducts.filter(p=>p.title.toLowerCase().includes(val)));
+});
+</script>
+
+</body>
+</html>
+
+
+
